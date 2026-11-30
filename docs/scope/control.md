@@ -12,6 +12,14 @@ Apply position sizing, loss limits, daily caps, and a kill switch across scoring
 
 - [ ] Build it: `/develop risk enforcement and kill switch`
 
+### 16. Price tick source `from spec 0002`
+
+Supply current prices for open positions so stop loss, take profit, and unrealized pnl can work.
+
+**Done when:** a named adapter supplies fresh prices with bounded retries, and the dashboard can show unrealized pnl without guessing a source.
+
+- [ ] Design it (spec): `/architect price tick source`
+
 ## Slice 3: Signal breadth
 
 ### 10. Early signal breadth · needs a decision

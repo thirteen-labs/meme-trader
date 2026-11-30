@@ -26,13 +26,24 @@ Capture conventions and tooling from the real scaffold, then enforce them in the
 
 Context in `AGENTS.md`. Hooks in `.pre-commit-config.yaml`. CI in `.github/workflows/ci.yml`.
 
-### 3. Data model · needs a decision
+### 3. Data model
 
 Core records for candidates, scores, decisions, positions, orders, trades, alerts, runs, and config versions.
 
 **Done when:** the data model supports paper and live modes, replay, audit trails, and reports without a breaking change later.
 
-- [ ] Design it (spec): `/architect data model`
+- [x] Design it (spec): `/architect data model`
+
+Spec [0002](../specs/0002-data-model/index.md)
+
+- [ ] Build it: `/develop data model`
+  - [ ] Boundaries and schema: Pydantic ports, `Decimal` text, fixed vocabularies, ten tables, one Alembic revision (AC-1, AC-4, AC-11, AC-12)
+  - [ ] Event store and transitions: full payload events, global sequence, duplicate audit, pending intent, current state repair (AC-2, AC-5, AC-8, AC-9)
+  - [ ] Decision rules, reads, and safety checks: skip reasons, cursor paging, four read views, secret redaction, migration fail closed (AC-3, AC-6, AC-7, AC-10)
+- [ ] Verify it: `/check verify data model`
+- [ ] Test it: `/test data model`
+- [ ] Review it (fresh model): `/check review data model`
+- [ ] Document it: `/document data model`
 
 ### 4. Signal source contract · needs a decision
 

@@ -13,7 +13,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 |---|---------|------|-------|--------|
 | 1 | Stack and architecture | Core | Foundation | done |
 | 2 | Coding standards and tooling | Core | Foundation | done |
-| 3 | Data model | Core | Foundation | planned |
+| 3 | Data model | Core | Foundation | in progress |
 | 4 | Signal source contract | Core | Foundation | planned |
 | 5 | Scoring contract | Core | Foundation | planned |
 | 6 | Execution and safety contract | Core | Foundation | planned |
@@ -26,11 +26,12 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 13 | Phone alerts and health checks | Control | Slice 6: Alerts and health | planned |
 | 14 | Backtesting and replay | Control | Slice 7: Replay | planned |
 | 15 | Performance analytics and trade reports | Control | Slice 8: Analytics | planned |
+| 16 | Price tick source | Control | Slice 2: Safety | planned |
 
 Epic rollups:
 
-- [Core](core.md): 8 features, all planned. Covers stack, standards, data model, contracts, dashboard base, and the first paper loop.
-- [Control](control.md): 7 features, all planned. Covers safety, signal breadth, scoring depth, live mode, alerts, replay, and analytics.
+- [Core](core.md): 8 features, 2 done, 1 in progress, 5 planned. Covers stack, standards, data model, contracts, dashboard base, and the first paper loop.
+- [Control](control.md): 8 features, all planned. Covers safety, price ticks, signal breadth, scoring depth, live mode, alerts, replay, and analytics.
 
 ## Deferred
 
@@ -40,6 +41,7 @@ Out of scope for this pass, kept so the plan stays honest.
 - Cloud hosting: move the bot off your local machine.
 - Social sentiment feeds: add chat and social signals to discovery.
 - Multi wallet portfolios: run several wallets under one operator.
+- Backup and restore verification, including a secret scan (from spec 0002).
 
 ## Legend
 
