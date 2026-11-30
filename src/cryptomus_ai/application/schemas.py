@@ -52,7 +52,15 @@ def _parse_id(value: Any) -> str:
     return rules.ensure_uuid4(value)
 
 
+def _redact_text(value: Any) -> Any:
+    if isinstance(value, str):
+        return rules.redact_text(value)
+    return value
+
+
 RecordId = Annotated[str, BeforeValidator(_parse_id)]
+RedactedText = Annotated[str, BeforeValidator(_redact_text)]
+OptionalRedactedText = Annotated[str | None, BeforeValidator(_redact_text)]
 
 
 class BoundaryModel(BaseModel):
@@ -142,7 +150,7 @@ class CandidateInput(BoundaryModel):
     liquidity: DecimalValue
     volume_24h: DecimalValue
     age_seconds: int
-    raw_payload: str
+    raw_payload: RedactedText
 
 
 class CandidateRecord(CandidateInput):
@@ -164,10 +172,10 @@ class ScoreInput(BoundaryModel):
     score: DecimalValue
     confidence: DecimalValue
     verdict: rules.ScoreVerdict
-    explanation: str
+    explanation: RedactedText
     cost_usd: DecimalValue
     latency_ms: int
-    raw_response: str
+    raw_response: RedactedText
 
 
 class ScoreRecord(ScoreInput):
@@ -196,7 +204,7 @@ class DecisionInput(BoundaryModel):
     caps_snapshot: str
     score_id: RecordId | None = None
     provider_name: str | None = None
-    provider_error: str | None = None
+    provider_error: OptionalRedactedText = None
     quote: QuoteInput | None = None
 
 
@@ -212,7 +220,7 @@ class DecisionRecord(BoundaryModel):
     caps_snapshot: str
     score_id: RecordId | None = None
     provider_name: str | None = None
-    provider_error: str | None = None
+    provider_error: OptionalRedactedText = None
 
 
 class OrderRecord(BoundaryModel):
@@ -233,7 +241,7 @@ class OrderRecord(BoundaryModel):
     placed_at: UtcTimestamp | None = None
     provider_reference: str | None = None
     claim_owner: str | None = None
-    last_error: str | None = None
+    last_error: OptionalRedactedText = None
     duplicate_of_order_id: RecordId | None = None
 
 
@@ -306,7 +314,7 @@ class AlertRecord(BoundaryModel):
     status: rules.AlertStatus
     created_at: UtcTimestamp
     sent_at: UtcTimestamp | None = None
-    error: str | None = None
+    error: OptionalRedactedText = None
 
 
 class RunSummary(BoundaryModel):

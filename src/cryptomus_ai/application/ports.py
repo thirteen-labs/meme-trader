@@ -124,27 +124,45 @@ class DataModelWriter(Protocol):
 class DataModelReader(Protocol):
     """Read side for event replay, projections, and summaries."""
 
-    def list_events(self, run_id: str, cursor: str | None, limit: int) -> s.Page[s.EventRecord]:
+    def list_events(
+        self,
+        run_id: str,
+        cursor: str | None = None,
+        limit: int = rules.DEFAULT_PAGE_LIMIT,
+    ) -> s.Page[s.EventRecord]:
         """Return one bounded page of run events."""
         ...
 
-    def replay_from_sequence(self, sequence: int, limit: int) -> s.Page[s.EventRecord]:
+    def replay_from_sequence(
+        self, sequence: int, limit: int = rules.DEFAULT_PAGE_LIMIT
+    ) -> s.Page[s.EventRecord]:
         """Return ordered events from an inclusive sequence with gap checks."""
         ...
 
     def open_positions(
-        self, run_id: str, cursor: str | None, limit: int
+        self,
+        run_id: str,
+        cursor: str | None = None,
+        limit: int = rules.DEFAULT_PAGE_LIMIT,
     ) -> s.Page[s.PositionRecord]:
         """Return open positions ordered by open event sequence."""
         ...
 
     def recent_decisions(
-        self, run_id: str, cursor: str | None, limit: int
+        self,
+        run_id: str,
+        cursor: str | None = None,
+        limit: int = rules.DEFAULT_PAGE_LIMIT,
     ) -> s.Page[s.DecisionRecord]:
         """Return the newest decisions for a run."""
         ...
 
-    def alerts(self, run_id: str, cursor: str | None, limit: int) -> s.Page[s.AlertRecord]:
+    def alerts(
+        self,
+        run_id: str,
+        cursor: str | None = None,
+        limit: int = rules.DEFAULT_PAGE_LIMIT,
+    ) -> s.Page[s.AlertRecord]:
         """Return the newest alerts for a run."""
         ...
 

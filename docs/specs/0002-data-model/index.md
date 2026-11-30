@@ -1,7 +1,7 @@
 # 0002. Data model for records and replay
 
 **Date**: 2026-11-30
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

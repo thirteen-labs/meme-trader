@@ -29,8 +29,8 @@ from cryptomus_ai.infrastructure.models import (
     TradeRow,
 )
 
-MAX_LIMIT = 500
-DEFAULT_LIMIT = 100
+MAX_LIMIT = rules.MAX_PAGE_LIMIT
+DEFAULT_LIMIT = rules.DEFAULT_PAGE_LIMIT
 MAX_WRITES = 3
 
 
@@ -283,6 +283,21 @@ class _Writer:
     def add_config_version(
         self, record: s.ConfigVersionRecord, run_id: str
     ) -> s.ConfigVersionRecord:
+        existing = self.session.scalar(
+            select(ConfigVersionRow).where(ConfigVersionRow.config_hash == record.config_hash)
+        )
+        if existing is not None:
+            self._append(
+                rules.EventType.DUPLICATE_IGNORED,
+                rules.EntityType.CONFIG_VERSION,
+                existing.config_version_id,
+                run_id,
+                {
+                    "duplicate_config_version_id": record.config_version_id,
+                    "original_config_version_id": existing.config_version_id,
+                },
+            )
+            return _config_record(existing)
         self.session.add(
             ConfigVersionRow(
                 config_version_id=record.config_version_id,
@@ -660,6 +675,7 @@ class _Writer:
             record.position_id,
             record.run_id,
             _model_dump(record),
+            event_id=record.open_event_id,
         )
         return record
 
@@ -760,7 +776,12 @@ class _Reader:
             raise rules.UnknownRunError("run not found")
         return row
 
-    def list_events(self, run_id: str, cursor: str | None, limit: int) -> s.Page[s.EventRecord]:
+    def list_events(
+        self,
+        run_id: str,
+        cursor: str | None = None,
+        limit: int = DEFAULT_LIMIT,
+    ) -> s.Page[s.EventRecord]:
         _check_limit(limit)
         self._require_run(run_id)
         after = _parse_cursor(cursor, 0)
@@ -776,7 +797,9 @@ class _Reader:
             next_cursor=str(items[-1].sequence) if len(rows) == limit else None,
         )
 
-    def replay_from_sequence(self, sequence: int, limit: int) -> s.Page[s.EventRecord]:
+    def replay_from_sequence(
+        self, sequence: int, limit: int = DEFAULT_LIMIT
+    ) -> s.Page[s.EventRecord]:
         _check_limit(limit)
         if sequence < 1:
             raise ValueError("sequence must be positive")
@@ -806,7 +829,10 @@ class _Reader:
         )
 
     def open_positions(
-        self, run_id: str, cursor: str | None, limit: int
+        self,
+        run_id: str,
+        cursor: str | None = None,
+        limit: int = DEFAULT_LIMIT,
     ) -> s.Page[s.PositionRecord]:
         _check_limit(limit)
         self._require_run(run_id)
@@ -829,7 +855,10 @@ class _Reader:
         )
 
     def recent_decisions(
-        self, run_id: str, cursor: str | None, limit: int
+        self,
+        run_id: str,
+        cursor: str | None = None,
+        limit: int = DEFAULT_LIMIT,
     ) -> s.Page[s.DecisionRecord]:
         _check_limit(limit)
         self._require_run(run_id)
@@ -850,7 +879,12 @@ class _Reader:
             next_cursor=str(pairs[-1][1]) if len(pairs) == limit else None,
         )
 
-    def alerts(self, run_id: str, cursor: str | None, limit: int) -> s.Page[s.AlertRecord]:
+    def alerts(
+        self,
+        run_id: str,
+        cursor: str | None = None,
+        limit: int = DEFAULT_LIMIT,
+    ) -> s.Page[s.AlertRecord]:
         _check_limit(limit)
         self._require_run(run_id)
         before = _parse_cursor(cursor, 2**31 - 1)

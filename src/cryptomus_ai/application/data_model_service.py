@@ -53,24 +53,23 @@ def start_run(
     """Create a config version and run, then append the run started event."""
     moment = now or rules.utc_now()
     run_id = rules.new_id()
-    config_version_id = rules.new_id()
     config_record = s.ConfigVersionRecord(
-        config_version_id=config_version_id,
+        config_version_id=rules.new_id(),
         config_hash=config.config_hash,
         mode=config.mode,
         caps_json=config.caps_json,
         created_at=moment,
     )
-    run_record = s.RunRecord(
-        run_id=run_id,
-        mode=config.mode,
-        started_at=moment,
-        status=rules.RunStatus.STARTING,
-        app_version=config.app_version,
-        config_version_id=config_version_id,
-    )
     with store.write() as writer:
-        writer.add_config_version(config_record, run_id)
+        saved_config = writer.add_config_version(config_record, run_id)
+        run_record = s.RunRecord(
+            run_id=run_id,
+            mode=config.mode,
+            started_at=moment,
+            status=rules.RunStatus.STARTING,
+            app_version=config.app_version,
+            config_version_id=saved_config.config_version_id,
+        )
         writer.add_run(run_record)
         return writer.transition_run(run_id, rules.RunStatus.RUNNING, {})
 
@@ -196,9 +195,14 @@ def claim_order(
     next_retry_at: datetime,
     last_error: str | None = None,
 ) -> s.OrderRecord:
-    """Claim a pending order for the scheduler."""
+    """Claim a pending order for the scheduler with redacted error text."""
     with store.write() as writer:
-        return writer.claim_order(order_id, owner, next_retry_at, last_error)
+        return writer.claim_order(
+            order_id,
+            owner,
+            next_retry_at,
+            rules.redact_text(last_error) if last_error is not None else None,
+        )
 
 
 def place_order(
@@ -267,7 +271,7 @@ def record_fill(
         position_id=rules.new_id(),
         run_id=run_id,
         trade_id=trade_record.trade_id,
-        open_event_id=trade_record.event_id,
+        open_event_id=rules.new_id(),
         token_mint=token_mint,
         amount=fill.filled_amount_in,
         entry_price=price,

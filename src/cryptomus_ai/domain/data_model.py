@@ -12,6 +12,8 @@ from uuid import UUID, uuid4
 
 MAX_DECIMAL_PLACES = 18
 DECIMAL_QUANTUM = Decimal("0.000000000000000001")
+DEFAULT_PAGE_LIMIT = 100
+MAX_PAGE_LIMIT = 500
 REDACTED_VALUE = "***REDACTED***"
 REDACTED_KEYS = frozenset(
     {
@@ -33,8 +35,9 @@ SECRET_TEXT_PATTERNS = (
     re.compile(r"Bearer\s+\S+", re.IGNORECASE),
     re.compile(r"\bsk-[A-Za-z0-9]{16,}\b"),
     re.compile(
-        r"(?i)\b(api[_-]?key|token|secret|password|private[_-]?key)"
-        r"([\"']?\s*[:=]\s*)([^\s,\"'}]+)"
+        r"(?i)\b(private[_-]?key|bot[_-]?token|access[_-]?token|refresh[_-]?token"
+        r"|secret[_-]?key|api[_-]?key|mnemonic|token|secret|password)"
+        r"([\"']?\s*[:=]\s*[\"']?)([^\s,\"'}]+)"
     ),
 )
 
@@ -296,7 +299,7 @@ def ensure_approval_ref(value: str) -> str:
 
 
 def redact_secrets(value: Any) -> Any:
-    """Recursively replace secret looking keys with a redaction marker."""
+    """Recursively redact secret keys and secret looking fragments in text."""
     if isinstance(value, Mapping):
         result: dict[str, Any] = {}
         for raw_key, item in value.items():
@@ -310,6 +313,8 @@ def redact_secrets(value: Any) -> Any:
         return [redact_secrets(item) for item in value]
     if isinstance(value, tuple):
         return tuple(redact_secrets(item) for item in value)
+    if isinstance(value, str):
+        return redact_text(value)
     return value
 
 

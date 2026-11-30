@@ -38,13 +38,18 @@ def make_run(store: SqlAlchemyDataModelStore) -> s.RunRecord:
     return service.start_run(store, config)
 
 
-def make_candidate_input(moment: datetime, raw: str = '{"source":"dex"}') -> s.CandidateInput:
+def make_candidate_input(
+    moment: datetime,
+    raw: str = '{"source":"dex"}',
+    mint: str = "So11111111111111111111111111111111111111112",
+    pool: str = "pool-1",
+) -> s.CandidateInput:
     return s.CandidateInput(
-        token_mint="So11111111111111111111111111111111111111112",
+        token_mint=mint,
         symbol="TEST",
         chain=rules.Chain.SOLANA,
         source="dexscreener",
-        pool_address="pool-1",
+        pool_address=pool,
         discovered_at=moment,
         price=Decimal("0.000000000000000123"),
         liquidity=Decimal("12000.50"),
@@ -452,3 +457,158 @@ def test_startup_migration_creates_all_ten_tables(tmp_path: Path) -> None:
         "positions",
         "alerts",
     } <= tables
+
+
+def test_position_open_event_id_matches_opened_event(store: SqlAlchemyDataModelStore) -> None:
+    # covers: AC-2, AC-12
+    run = make_run(store)
+    moment = datetime(2026, 11, 30, 12, 0, tzinfo=UTC)
+    candidate = service.record_candidate(store, run.run_id, make_candidate_input(moment))
+    score = service.record_score(store, make_score_input(candidate.candidate_id))
+    _, order = service.record_decision(
+        store,
+        s.DecisionInput(
+            run_id=run.run_id,
+            candidate_id=candidate.candidate_id,
+            action=rules.DecisionAction.TRADE,
+            reason=rules.DecisionReason.ACCEPTED,
+            caps_snapshot="unused",
+            score_id=score.score_id,
+            quote=make_quote(),
+        ),
+        rules.ScoreVerdict.TRADE,
+    )
+    assert order is not None
+    service.place_order(store, order.order_id, "provider-order-1")
+    _, position = service.record_fill(
+        store,
+        s.FillInput(
+            order_id=order.order_id,
+            filled_amount_in=Decimal("1.25"),
+            filled_amount_out=Decimal("125.5"),
+            fee=Decimal("0"),
+            fee_asset=rules.FeeAsset.SOL,
+            filled_at=moment,
+        ),
+        candidate.token_mint,
+    )
+    with store.read() as reader:
+        events = reader.list_events(run.run_id, None, 100).items
+    opened = next(event for event in events if event.event_type is rules.EventType.POSITION_OPENED)
+    assert position.open_event_id == opened.event_id
+
+
+def test_read_views_default_to_one_hundred(store: SqlAlchemyDataModelStore) -> None:
+    # covers: AC-10
+    run = make_run(store)
+    with store.read() as reader:
+        events = reader.list_events(run.run_id)
+        replay = reader.replay_from_sequence(1)
+        positions = reader.open_positions(run.run_id)
+        decisions = reader.recent_decisions(run.run_id)
+        alerts = reader.alerts(run.run_id)
+    assert isinstance(events, s.Page)
+    assert isinstance(replay, s.Page)
+    assert isinstance(positions, s.Page)
+    assert isinstance(decisions, s.Page)
+    assert isinstance(alerts, s.Page)
+    assert events.items
+
+
+def test_raw_text_and_nested_payload_secrets_are_redacted(store: SqlAlchemyDataModelStore) -> None:
+    # covers: AC-7
+    run = make_run(store)
+    private_key = "PRIVATE_VERIFY_9f3a7c"
+    bot_token = "BOT_VERIFY_7b2d4e"
+    bearer = "BEARER_VERIFY_5c1a9f"
+    api_key = "APIKEY_VERIFY_6d8b2c"
+    raw_payload = json.dumps({"private_key": private_key, "nested": {"bot_token": bot_token}})
+    service.record_candidate(
+        store,
+        run.run_id,
+        make_candidate_input(
+            datetime(2026, 11, 30, 12, 0, tzinfo=UTC),
+            raw=raw_payload,
+            mint="So9999999999999999999999999999999999999999",
+        ),
+    )
+    with store.write() as writer:
+        event = writer.append_event(
+            s.EventEnvelope(
+                event_type=rules.EventType.RUN_FAILED,
+                entity_type=rules.EntityType.RUN,
+                entity_id=run.run_id,
+                run_id=run.run_id,
+                occurred_at=rules.utc_now(),
+                payload={
+                    "raw": f"Authorization: Bearer {bearer} api_key={api_key}",
+                    "token_mint": "keep-me",
+                },
+            )
+        )
+    secrets = (private_key, bot_token, bearer, api_key)
+    leaks: list[str] = []
+    with store.engine.connect() as connection:
+        for table in ("candidates", "events", "scores", "decisions", "orders", "alerts"):
+            columns = inspect(connection).get_columns(table)
+            for column in columns:
+                if column["type"].python_type is not str:
+                    continue
+                values = connection.execute(
+                    text(f'SELECT "{column["name"]}" FROM "{table}"')
+                ).scalars()
+                for value in values:
+                    if isinstance(value, str) and any(secret in value for secret in secrets):
+                        leaks.append(f"{table}.{column['name']}")
+    assert event.payload["token_mint"] == "keep-me"
+    assert rules.REDACTED_VALUE in str(event.payload["raw"])
+    assert leaks == []
+
+
+def test_identical_config_hash_reuses_config_version(store: SqlAlchemyDataModelStore) -> None:
+    # covers: AC-1, AC-4, AC-12
+    first = make_run(store)
+    second = make_run(store)
+    assert first.config_version_id == second.config_version_id
+    with store.read() as reader:
+        events = reader.list_events(second.run_id, None, 100).items
+    assert not any(event.event_type is rules.EventType.CONFIG_VERSION_CREATED for event in events)
+    assert any(event.event_type is rules.EventType.DUPLICATE_IGNORED for event in events)
+
+
+def test_claim_error_is_redacted_before_storage(store: SqlAlchemyDataModelStore) -> None:
+    # covers: AC-7, AC-8
+    run = make_run(store)
+    moment = datetime(2026, 11, 30, 12, 0, tzinfo=UTC)
+    candidate = service.record_candidate(store, run.run_id, make_candidate_input(moment))
+    score = service.record_score(store, make_score_input(candidate.candidate_id))
+    _, order = service.record_decision(
+        store,
+        s.DecisionInput(
+            run_id=run.run_id,
+            candidate_id=candidate.candidate_id,
+            action=rules.DecisionAction.TRADE,
+            reason=rules.DecisionReason.ACCEPTED,
+            caps_snapshot="unused",
+            score_id=score.score_id,
+            quote=make_quote(),
+        ),
+        rules.ScoreVerdict.TRADE,
+    )
+    assert order is not None
+    secret = "RETRYSECRET_123"
+    claimed = service.claim_order(
+        store,
+        order.order_id,
+        "worker-1",
+        moment + timedelta(minutes=1),
+        f"api_key={secret}",
+    )
+    assert secret not in (claimed.last_error or "")
+    assert rules.REDACTED_VALUE in (claimed.last_error or "")
+    with store.engine.connect() as connection:
+        stored = connection.execute(
+            text("SELECT last_error FROM orders WHERE order_id = :order_id"),
+            {"order_id": order.order_id},
+        ).scalar_one()
+    assert secret not in stored
