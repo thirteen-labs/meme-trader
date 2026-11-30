@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "skills": {
+    "dexscreener-api": {
+      "source": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "sourceType": "github",
+      "skillPath": "skills/dexscreener-api/SKILL.md",
+      "computedHash": "13b9b1f0c6ed50e9c15339d19f01c46a8465e542c4b7780e829560ef47835aac"
+    },
+    "fastapi": {
+      "source": "fastapi/fastapi",
+      "commit": "05e6df7e906c3decba377c37548019973f40bf15",
+      "sourceType": "github",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "computedHash": "141f0146e357365d518029ccc74e5b0a256f9a352573c65856780995d1bea52c"
+    },
+    "helius-api": {
+      "source": "agiprolabs/claude-trading-skills",
+      "commit": "981e1d736cdc02bdc1c55c74ec9224e956414706",
+      "sourceType": "github",
+      "skillPath": "skills/helius-api/SKILL.md",
+      "computedHash": "b3fb4a0eb0da4901548a3b945ec751041554784305a23f9eb6459d0628083462"
+    },
+    "httpx": {
+      "source": "CodeAtCode/oss-ai-skills",
+      "commit": "31df1698ca07798349fa9dfb744b80ed418a4b1c",
+      "sourceType": "github",
+      "skillPath": "frameworks/httpx/SKILL.md",
+      "computedHash": "2268bf139ccdf7c47df898a86c7e1de5e8ce00f06777ceb173ea690ee8b53200"
+    },
+    "integrating-jupiter": {
+      "source": "jup-ag/agent-skills",
+      "commit": "a2211e3f6a7caa03310c7a9a8d816e723b0bdc5f",
+      "sourceType": "github",
+      "skillPath": "skills/integrating-jupiter/SKILL.md",
+      "computedHash": "1c152972d26766ab594c65e38c6e4914dc500feb30daa84653bbadcc11e9e612"
+    },
+    "pydantic": {
+      "source": "pydantic/pydantic",
+      "commit": "d9c7ac50cf3b1c6c273179eabe656252fdae60e3",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/pydantic/SKILL.md",
+      "computedHash": "434540e43897b5ad8db567d7a77bd71ec0522e10134aaa23941050ca7ff7e1e7"
+    },
+    "structlog": {
+      "source": "claude-dev-suite/claude-dev-suite",
+      "commit": "b6a8182be20e76fc2744877af3126d1e58779876",
+      "sourceType": "github",
+      "skillPath": "skills/logging/structlog/SKILL.md",
+      "computedHash": "9b63413f4e50273773b82d5d38c9edb6b9c067350f7c71acb0db54e6d51bc0d7"
+    },
+    "telegram-bot-api-messages-and-formatting": {
+      "source": "nzhulikov/telegram-bot-skills",
+      "commit": "2dee91da355260eafecea8162438090b619d64bc",
+      "sourceType": "github",
+      "skillPath": "skills/telegram-bot-api/03-messages-and-formatting/SKILL.md",
+      "computedHash": "b6b6501bf7246dfc98fcec1ee5a0ea6b37f084e3be8406c15585b64a59b332cb"
+    },
+    "uv": {
+      "source": "astral-sh/agent-plugins",
+      "commit": "855418fb9ebfada49a8345a5c3ada9db2cdc2419",
+      "sourceType": "github",
+      "skillPath": "plugins/astral/skills/uv/SKILL.md",
+      "computedHash": "dc731173401706ae12ce2e71d1b4b088149af9f0c5b7023301e11f0a16474380"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Generate a revision with `uv run alembic revision -m "<message>"` once the data model spec lands. Startup applies migrations through `cryptomus_ai.infrastructure.db.run_migrations`.
