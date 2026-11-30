@@ -92,7 +92,7 @@ Cardinality: one run has many events, candidates, alerts, and positions. One can
 
 - runs: status, stopped_at.
 - config_versions: approved_at, approval_ref.
-- orders: status, provider_reference, claim_owner, attempt_count, next_retry_at, last_error, duplicate_of_order_id.
+- orders: status, placed_at, provider_reference, claim_owner, attempt_count, next_retry_at, last_error, duplicate_of_order_id.
 - positions: status, close_event_id, exit_price, closed_at, pnl.
 - alerts: status, sent_at, error.
 

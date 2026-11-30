@@ -3,7 +3,6 @@
 from pathlib import Path
 
 from alembic import command
-from alembic.config import Config
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 
@@ -27,15 +26,24 @@ def create_database_engine(database_url: str) -> Engine:
         cursor.execute("PRAGMA journal_mode=WAL")
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.execute("PRAGMA busy_timeout=30000")
+        cursor.execute("PRAGMA synchronous=FULL")
         cursor.close()
 
     return engine
 
 
 def run_migrations(settings: Settings) -> None:
-    """Apply committed migrations to the configured database."""
+    """Apply committed migrations under a lock and fail closed on unsafe state."""
+    from cryptomus_ai.infrastructure.migration_guard import (
+        assert_safe_migration_state,
+        build_migration_config,
+        migration_lock,
+    )
+    from cryptomus_ai.infrastructure.repair import repair_current_state
+
     settings.data_dir.mkdir(parents=True, exist_ok=True)
-    config = Config(str(ALEMBIC_INI))
-    config.set_main_option("script_location", str(MIGRATIONS_DIR))
-    config.attributes["database_url"] = settings.database_url
-    command.upgrade(config, "head")
+    with migration_lock(settings):
+        assert_safe_migration_state(settings)
+        command.upgrade(build_migration_config(settings), "head")
+        assert_safe_migration_state(settings)
+        repair_current_state(settings)
