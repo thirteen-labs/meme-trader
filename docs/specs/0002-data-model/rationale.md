@@ -82,4 +82,8 @@ One JSON event table would be simpler to start, but it would push uniqueness and
 
 A cross check found that a hash only event cannot replay a row and that status changes need their own evidence. The decision now stores a full redacted payload on every event and uses explicit transition methods for runs, orders, positions, and alerts. Typed rows are the current state projections, so no third stored projection is needed. Fixed vocabularies, Decimal bounds, keyring reference syntax, SQLite pragmas, and a migration lock close the remaining places where a builder would otherwise invent a value.
 
+A build check found two values the design had not named. A trade decision needs a reason value, so the fixed list now includes `accepted`. Skip decisions keep the rejection reasons. The settings at this stage have no cap values, so `caps_json` is a versioned empty object. The risk spec can fill its values later without a schema change. Both choices keep the stored decision complete without inventing trading limits.
+
+A second cross check found that the narrow update still left value sources open. The design now fixes the decision to order rule, the event field sources, the empty caps shape, the remaining vocabularies, score and position units, and the cursor and migration rules. These are boring constraints on purpose. A builder should not have to guess whether a pending order has a placement time or which side value means a buy.
+
 Exact `Decimal` text, Pydantic validation at ports, allowlist serialization, and recursive redaction close the remaining gaps. They keep money math exact, keep vendor details out of the domain, and keep secrets out of a file that will be copied for backups.
