@@ -1,8 +1,24 @@
 # Cryptomus AI Bot
 
-Local Solana AI memecoin trading bot. Paper only until live mode is explicitly approved.
+Local Solana memecoin trading bot. It finds candidates, scores them, and records every decision. Paper mode comes first. Live trading stays off until it is explicitly approved.
 
-See [the stack spec](docs/specs/0001-local-trading-bot-stack/index.md) for decisions and [the scope](docs/scope/index.md) for what is built next.
+## Current status
+
+This repo is being built in small verified slices.
+
+- Done: stack and architecture, coding standards and tooling.
+- Verified in code on this branch: data model for records and replay (feature 3).
+- Next: signal source contract, scoring contract, execution and safety contract, then the first paper loop.
+
+See [docs/scope/index.md](docs/scope/index.md) for the full plan and [docs/specs/](docs/specs/) for decisions.
+
+## Stack
+
+- Python 3.12 with uv
+- FastAPI, Jinja2, HTMX
+- SQLite with WAL, SQLAlchemy 2, Alembic
+- Pydantic v2, HTTPX, structlog
+- pytest, Ruff, mypy (strict)
 
 ## Run locally
 
@@ -17,7 +33,11 @@ The service binds to `127.0.0.1:8765` by default. Check it with:
 curl http://127.0.0.1:8765/health
 ```
 
-Or use `uv run fastapi dev` for reload during development.
+For reload during development:
+
+```bash
+uv run fastapi dev
+```
 
 ## Checks
 
@@ -28,25 +48,29 @@ uv run mypy src tests
 uv run pytest -q
 ```
 
-Enable the local hooks once, then they run lint, format check, and typecheck before each commit:
+Enable local hooks once:
 
 ```bash
 uv run pre-commit install
 uv run pre-commit run --all-files
 ```
 
-CI runs the same checks plus tests on push and pull requests.
-
 ## Configuration
 
-Settings come from `BOT_` environment variables or a local `.env` file. Nothing live-capable is configured in this scaffold: there are no wallet keys, provider credentials, order adapters, or control endpoints yet. Those arrive with the contracts and live approval features in the scope.
+Settings come from `BOT_` environment variables or a local `.env` file.
 
 - `BOT_HOST` (default `127.0.0.1`)
 - `BOT_PORT` (default `8765`)
-- `BOT_TRADING_MODE` (`paper` only; `live` is rejected until approval support lands)
+- `BOT_TRADING_MODE` (`paper` only for now; `live` is rejected until approval support lands)
 - `BOT_DATA_DIR` (default `<project>/data`)
 - `BOT_LOG_DIR` (default `<project>/logs`)
 - `BOT_HTTP_TIMEOUT_SECONDS` (default `3.0`)
 - `BOT_LOG_LEVEL` (default `INFO`)
 
-Never put wallet keys or API keys in `.env`. Secrets use Windows Credential Manager through `keyring` when the adapters land.
+Do not put wallet keys or API keys in `.env`. Secrets are planned to use Windows Credential Manager through `keyring` when provider adapters land.
+
+## Safety
+
+- Paper trading is the default.
+- Live trading is not enabled in this scaffold.
+- Hard trading caps and fail closed behavior are part of the design and are added in the safety slices.
