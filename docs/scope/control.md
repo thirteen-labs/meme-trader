@@ -32,13 +32,26 @@ Add more early detection inputs and filters while keeping one candidate record s
 
 ## Slice 4: Scoring depth
 
-### 11. Scoring depth and explanations · needs a decision
+### 11. Scoring depth and explanations · in progress
 
 Make the AI decision richer with confidence, reasons, and clearer reject reasons, while staying within the memory budget.
 
 **Done when:** every accepted and rejected candidate has a readable reason and confidence, and the bot stays within the agreed memory limit.
 
-- [ ] Design it (spec): `/architect scoring depth and explanations`
+- [x] Design it (spec): `/architect scoring depth and explanations`
+
+Spec [0003](../specs/0003-scoring-depth-and-explanations.md)
+
+- [ ] Build it: `/develop scoring depth and explanations`
+  - [ ] Contract and prompt: strict scoring response, escaped typed prompt input, 0002 input hash, and the reasons migration (AC-1, AC-3, AC-7, AC-11, AC-12)
+  - [ ] Scoring adapter: HTTPX timeout, one retry, shared circuit breaker, idempotency, token based cost, latency, and redacted raw response (AC-4, AC-9, AC-10, AC-13)
+  - [ ] Verdict and guards: half open thresholds, confidence cap, tagged result, caps snapshot, attempt counter, and throttled alerts (AC-2, AC-5, AC-10, AC-13)
+  - [ ] Reuse and reads: crash re entry duplicate reuse, recent decisions fields, named reason filter, and 0002 alignment (AC-6, AC-8)
+  - [ ] Logs and tests: structured logs plus the full happy path, boundary, failure, migration, redaction, and Origin test set (AC-1 through AC-13)
+- [ ] Verify it: `/check verify scoring depth and explanations`
+- [ ] Test it: `/test scoring depth and explanations`
+- [ ] Review it (fresh model): `/check review scoring depth and explanations`
+- [ ] Document it: `/document scoring depth and explanations`
 
 ## Slice 5: Live mode
 

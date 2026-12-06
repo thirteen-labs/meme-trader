@@ -21,7 +21,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 8 | Paper loop wiring | Core | Slice 1: Paper loop | planned |
 | 9 | Risk enforcement and kill switch | Control | Slice 2: Safety | planned |
 | 10 | Early signal breadth | Control | Slice 3: Signal breadth | planned |
-| 11 | Scoring depth and explanations | Control | Slice 4: Scoring depth | planned |
+| 11 | Scoring depth and explanations | Control | Slice 4: Scoring depth | in progress |
 | 12 | Live trading with manual approval | Control | Slice 5: Live mode | planned |
 | 13 | Phone alerts and health checks | Control | Slice 6: Alerts and health | planned |
 | 14 | Backtesting and replay | Control | Slice 7: Replay | planned |
@@ -31,7 +31,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 Epic rollups:
 
 - [Core](core.md): 8 features, 2 done, 1 in progress, 5 planned. Covers stack, standards, data model, contracts, dashboard base, and the first paper loop.
-- [Control](control.md): 8 features, all planned. Covers safety, price ticks, signal breadth, scoring depth, live mode, alerts, replay, and analytics.
+- [Control](control.md): 8 features, 1 in progress, 7 planned. Covers safety, price ticks, signal breadth, scoring depth, live mode, alerts, replay, and analytics.
 
 ## Deferred
 

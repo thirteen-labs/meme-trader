@@ -70,6 +70,7 @@ Store the nine records from the scope as typed tables, and add one events table 
 - decision action: trade, skip.
 - decision reason: accepted, provider_error, score_below_threshold, caps_exceeded, kill_switch, stale_candidate, duplicate_detected, manual_stop.
 - score verdict: trade, watch, skip.
+- scoring reason codes and the scoring verdict rule: see spec 0003. These codes apply to score rows only and never replace the decision reason vocabulary above.
 
 **Data model sketch**:
 
@@ -136,7 +137,7 @@ These are in process ports, not HTTP endpoints. The API and dashboard read throu
 **Read view contract**:
 
 - open_positions filters `positions.status = open` and orders by `open_event_id` sequence.
-- recent_decisions returns the newest 100 decisions by event sequence for a run.
+- recent_decisions returns decisions by event sequence for a run, bounded by the cursor and limit rules below, and score fields are nullable on decisions with no score row.
 - run_summary reports run mode, status, start and stop times, decision counts, trade counts, and realized pnl only.
 - alerts returns newest alerts by event sequence with status and redacted error text.
 - A cursor is the last event sequence encoded as a string. The default limit is 100 and the maximum is 500. `next_cursor` is the last returned sequence. Events and open positions read upward. Recent decisions and alerts read downward from the newest sequence. Empty pages return an empty list and a null next cursor.
